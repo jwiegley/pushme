@@ -14,7 +14,6 @@
 module Main where
 
 import Control.Applicative ((<|>))
-import Control.Arrow ((&&&))
 import Control.Concurrent (forkIO)
 import Control.Concurrent.MVar (newEmptyMVar, putMVar, takeMVar)
 import Control.Concurrent.ParallelIO (parallel, stopGlobalPool)
@@ -317,6 +316,9 @@ processBindings :: App RunResult
 processBindings = do
   opts <- ask
   case opts ^. optsCliArgs of
+    _ | opts ^. optsInvert && (length (opts ^. optsCliArgs) /= 2 || opts ^. optsReverse) -> do
+      log' "Usage: pushme --invert FROM TO (cannot combine with --reverse)"
+      pure RunUsageError
     host : hosts@(_ : _) -> liftIO do
       fsets <- traverse expandFilesetPaths =<< readFilesets opts
       -- Determine direction: --reverse flag or auto-detect from hostname
@@ -334,6 +336,7 @@ processBindings = do
           -- Auto-detect: if first arg is not local, find the local host
           -- among the remaining args and treat as reverse (pull) mode
           (here, remoteRefs, pullMode)
+            | opts ^. optsInvert, [target] <- allHostRefs = (target, [hereRef], True)
             | opts ^. optsReverse = (hereRef, allHostRefs, True)
             | not (matchesLocal hereRef) =
                 case filter matchesLocal allHostRefs of
@@ -423,7 +426,7 @@ processBindings = do
   relevantBindings ::
     Options ->
     HostRef ->
-    Map Text Fileset ->
+    [Fileset] ->
     [HostRef] ->
     Bool ->
     Map HostRef [Binding]
@@ -434,7 +437,7 @@ processBindings = do
    where
     bindings :: [Binding]
     bindings = do
-      fset <- M.elems fsets
+      fset <- fsets
       there <- hosts
       maybeToList $
         if pullMode
@@ -499,7 +502,7 @@ processBindings = do
               , _bindingDirection = Pull
               }
       guard $ isMatching binding
-      guard $ srcOpts ^. rsyncActive
+      guard $ opts ^. optsInvert || srcOpts ^. rsyncActive
       guard $ destOpts ^. rsyncActive
       pure binding
 
@@ -513,7 +516,8 @@ processBindings = do
       fss = fromMaybe [] (opts ^. optsFilesets)
       cls = fromMaybe [] (opts ^. optsClasses)
 
-  readFilesets :: Options -> IO (Map Text Fileset)
+  -- Name is a selection label, not a key: different routes may share it.
+  readFilesets :: Options -> IO [Fileset]
   readFilesets opts = do
     confD <- expandPath (opts ^. optsConfigDir </> "filesets")
     exists <- doesDirectoryExist confD
@@ -526,7 +530,6 @@ processBindings = do
     directoryContents confD
       >>= mapM (fmap (resolveFilesetFilterReferences opts) . readYaml)
         . filter (\n -> takeExtension n == ".yaml")
-      <&> M.fromList . map ((^. filesetName) &&& id)
 
   resolveFilesetFilterReferences :: Options -> Fileset -> Fileset
   resolveFilesetFilterReferences opts fs =
@@ -594,6 +597,10 @@ invokeRsync ::
   App TransferStatus
 invokeRsync bnd src roDest host dest = do
   opts <- ask
+  let extraOptions =
+        fromMaybe [] (roDest ^. rsyncOptions)
+          <> fromMaybe [] (bindingRemoteHost bnd ^. hostRefOptions)
+  expandedOptions <- liftIO $ expandRsyncFilterPaths extraOptions
   withProtected $ \args1 ->
     withFilters "Filters" (combineFilters (roDest ^. rsyncFilters) (roDest ^. rsyncExtraFilters)) $ \args2 ->
       doRsync
@@ -601,7 +608,7 @@ invokeRsync bnd src roDest host dest = do
             <> "/"
             <> bnd ^. bindingFileset . filesetName
         )
-        (rsyncArguments opts (args1 ++ args2))
+        (rsyncArguments opts (args1 ++ args2) expandedOptions)
  where
   withProtected k
     | roDest ^. rsyncProtectTopLevel =
@@ -617,8 +624,8 @@ invokeRsync bnd src roDest host dest = do
       debug' $ label <> ":\n" <> filters
       k ["--include-from", pack fpath]
 
-  rsyncArguments :: Options -> [Text] -> [Text]
-  rsyncArguments opts args =
+  rsyncArguments :: Options -> [Text] -> [Text] -> [Text]
+  rsyncArguments opts args extraOptions =
     ["-a" | not (roDest ^. rsyncNoBasicOptions)]
       <> ["-s"]
       <> ["--delete" | not (roDest ^. rsyncNoDelete)]
@@ -634,8 +641,7 @@ invokeRsync bnd src roDest host dest = do
              else ["--stats"]
          )
       <> args
-      <> fromMaybe [] (roDest ^. rsyncOptions)
-      <> fromMaybe [] (bindingRemoteHost bnd ^. hostRefOptions)
+      <> extraOptions
       <> case bnd ^. bindingDirection of
         Push ->
           [ pack src
@@ -854,6 +860,25 @@ readYaml p =
   decodeFileEither p >>= \case
     Left err -> errorL $ pack $ p <> ": " <> prettyPrintParseException err
     Right d -> pure d
+
+-- These rsync options name files read by the local rsync process. Do not
+-- expand arbitrary arguments: for example, --rsync-path names a remote command.
+expandRsyncFilterPaths :: [Text] -> IO [Text]
+expandRsyncFilterPaths [] = pure []
+expandRsyncFilterPaths (arg : rest)
+  | arg == "--include-from" || arg == "--exclude-from" = case rest of
+      [] -> pure [arg]
+      path : remaining -> do
+        expanded <- pack <$> expandPath (unpack path)
+        (\xs -> arg : expanded : xs) <$> expandRsyncFilterPaths remaining
+  | Just (option, path) <- firstFilterOption arg = do
+      expanded <- pack <$> expandPath (unpack path)
+      ((option <> expanded) :) <$> expandRsyncFilterPaths rest
+  | otherwise = (arg :) <$> expandRsyncFilterPaths rest
+ where
+  firstFilterOption value =
+    ("--include-from=",) <$> T.stripPrefix "--include-from=" value
+      <|> (("--exclude-from=",) <$> T.stripPrefix "--exclude-from=" value)
 
 expandPath :: FilePath -> IO FilePath
 expandPath ['~'] = getHomeDirectory

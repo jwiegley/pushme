@@ -12,6 +12,15 @@ As each destination completes, pushme displays a color-coded completion message
 (e.g., `athena done` in green) so you can track progress across multiple
 parallel transfers.
 
+## Pulling a push from its destination
+
+Run `pushme --invert clio tank` on the machine hosting `tank` to pull the
+same filesets from `clio` that `pushme clio tank` would push. The arguments
+retain their source and destination meanings; destination filters, options,
+`ReceiveFrom`, and `Active` still govern the transfer. `--invert` requires
+exactly two hosts and cannot be combined with `--reverse`. Use matching
+configuration on both machines, including aliases and paths.
+
 ## Configuration
 
 Filesets are declared, one per file, in the directory
@@ -53,6 +62,8 @@ Stores:
     # Additional `rsync` options added, in addition to any others.
     Options:
       - "--delete-after"
+      # Local include/exclude files may use ~ for the invoking user's home.
+      - "--include-from=~/.config/ignore.lst"
     # Only transfer here if we are transferring FROM the given machines.
     ReceiveFrom:
       - clio

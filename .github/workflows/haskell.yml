@@ -41,7 +41,9 @@ jobs:
       run: cabal build --enable-tests --enable-benchmarks --ghc-options=-Werror all
 
     - name: Run tests
-      run: cabal test all
+      run: |
+        cabal test all
+        bash test/invert.sh "$(cabal list-bin exe:pushme)"
 
     - name: Test coverage
       continue-on-error: true

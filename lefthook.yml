@@ -3,7 +3,7 @@ pre-commit:
   commands:
     build-and-test:
       glob: "*.{hs,yaml}"
-      run: cabal build --ghc-options=-Werror 2>&1 && cabal test all 2>&1
+      run: unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX && cabal build --ghc-options=-Werror 2>&1 && cabal test all 2>&1
     hlint:
       glob: "*.hs"
       run: nix shell nixpkgs#hlint --command hlint Main.hs src/ test/
