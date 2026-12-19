@@ -19,10 +19,10 @@ ghc-options:
   - -Wno-missing-home-modules
 
 dependencies:
-  - base                 >= 4.7    && < 4.21
-  - aeson                >= 1.0    && < 2.3
+  - base                 >= 4.7    && < 4.23
+  - aeson                >= 1.0    && < 2.4
   - bytestring           >= 0.10   && < 0.13
-  - containers           >= 0.6    && < 0.8
+  - containers           >= 0.6    && < 0.9
   - directory            >= 1.2    && < 1.4
   - filepath             >= 1.4    && < 1.6
   - foldl                >= 1.4    && < 1.5
@@ -30,7 +30,7 @@ dependencies:
   - logging              >= 3.0.6  && < 3.1
   - monad-logger         >= 0.3    && < 0.4
   - old-locale           >= 1.0    && < 1.1
-  - optparse-applicative >= 0.10   && < 0.19
+  - optparse-applicative >= 0.10   && < 0.20
   - parallel-io          >= 0.3    && < 0.4
   - pretty-show          >= 1.10   && < 1.11
   - process              >= 1.6    && < 1.7
@@ -39,7 +39,7 @@ dependencies:
   - system-filepath      >= 0.4    && < 0.5
   - temporary            >= 1.2    && < 1.4
   - text                 >= 1.2    && < 2.2
-  - time                 >= 1.4    && < 1.15
+  - time                 >= 1.4    && < 1.16
   - transformers         >= 0.3    && < 0.7
   - unix                 >= 2.6    && < 2.9
   - unordered-containers >= 0.2    && < 0.3
