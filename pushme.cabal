@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: e7cca68ebf44c964ff3417c2fb2c7748cb9f6d64fa5bf53af159c95ea5c65276
+-- hash: 39effc58b023979978a8fe18d58ea9add39573e00e38a41850b44af608030086
 
 name:           pushme
 version:        3.1.0
@@ -34,10 +34,10 @@ library
       src
   ghc-options: -Wall -Wno-missing-home-modules
   build-depends:
-      aeson >=1.0 && <2.3
-    , base >=4.7 && <4.21
+      aeson >=1.0 && <2.4
+    , base >=4.7 && <4.23
     , bytestring >=0.10 && <0.13
-    , containers >=0.6 && <0.8
+    , containers >=0.6 && <0.9
     , directory >=1.2 && <1.4
     , filepath >=1.4 && <1.6
     , foldl ==1.4.*
@@ -45,7 +45,7 @@ library
     , logging >=3.0.6 && <3.1
     , monad-logger ==0.3.*
     , old-locale ==1.0.*
-    , optparse-applicative >=0.10 && <0.19
+    , optparse-applicative >=0.10 && <0.20
     , parallel-io ==0.3.*
     , pretty-show ==1.10.*
     , process ==1.6.*
@@ -54,7 +54,7 @@ library
     , system-filepath ==0.4.*
     , temporary >=1.2 && <1.4
     , text >=1.2 && <2.2
-    , time >=1.4 && <1.15
+    , time >=1.4 && <1.16
     , transformers >=0.3 && <0.7
     , unix >=2.6 && <2.9
     , unordered-containers ==0.2.*
@@ -67,10 +67,10 @@ executable pushme
       Paths_pushme
   ghc-options: -Wall -Wno-missing-home-modules -threaded -rtsopts -with-rtsopts=-N
   build-depends:
-      aeson >=1.0 && <2.3
-    , base >=4.7 && <4.21
+      aeson >=1.0 && <2.4
+    , base >=4.7 && <4.23
     , bytestring >=0.10 && <0.13
-    , containers >=0.6 && <0.8
+    , containers >=0.6 && <0.9
     , directory >=1.2 && <1.4
     , filepath >=1.4 && <1.6
     , foldl ==1.4.*
@@ -78,7 +78,7 @@ executable pushme
     , logging >=3.0.6 && <3.1
     , monad-logger ==0.3.*
     , old-locale ==1.0.*
-    , optparse-applicative >=0.10 && <0.19
+    , optparse-applicative >=0.10 && <0.20
     , parallel-io ==0.3.*
     , pretty-show ==1.10.*
     , process ==1.6.*
@@ -88,7 +88,7 @@ executable pushme
     , system-filepath ==0.4.*
     , temporary >=1.2 && <1.4
     , text >=1.2 && <2.2
-    , time >=1.4 && <1.15
+    , time >=1.4 && <1.16
     , transformers >=0.3 && <0.7
     , unix >=2.6 && <2.9
     , unordered-containers ==0.2.*
@@ -104,10 +104,10 @@ test-suite pushme-tests
       test
   ghc-options: -Wall -Wno-missing-home-modules -threaded -rtsopts -with-rtsopts=-N
   build-depends:
-      aeson >=1.0 && <2.3
-    , base >=4.7 && <4.21
+      aeson >=1.0 && <2.4
+    , base >=4.7 && <4.23
     , bytestring >=0.10 && <0.13
-    , containers >=0.6 && <0.8
+    , containers >=0.6 && <0.9
     , directory >=1.2 && <1.4
     , filepath >=1.4 && <1.6
     , foldl ==1.4.*
@@ -116,7 +116,7 @@ test-suite pushme-tests
     , logging >=3.0.6 && <3.1
     , monad-logger ==0.3.*
     , old-locale ==1.0.*
-    , optparse-applicative >=0.10 && <0.19
+    , optparse-applicative >=0.10 && <0.20
     , parallel-io ==0.3.*
     , pretty-show ==1.10.*
     , process ==1.6.*
@@ -128,7 +128,7 @@ test-suite pushme-tests
     , tasty-hedgehog
     , temporary >=1.2 && <1.4
     , text >=1.2 && <2.2
-    , time >=1.4 && <1.15
+    , time >=1.4 && <1.16
     , transformers >=0.3 && <0.7
     , unix >=2.6 && <2.9
     , unordered-containers ==0.2.*
